@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;">
+    <title>لوحة التحكم - كنيسة القديس أنطونيوس</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .user-dashboard {
+            padding: 40px 20px;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        }
+        
+        .dashboard-header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .user-details h2 {
+            margin: 0 0 10px 0;
+            color: #1a3a52;
+        }
+        
+        .user-details p {
+            margin: 5px 0;
+            color: #666;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .dashboard-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            color: #1a3a52;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .service-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-right: 4px solid #d4af37;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .service-item:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+        
+        .service-item h4 {
+            margin: 0 0 10px 0;
+            color: #1a3a52;
+        }
+        
+        .service-item p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .exam-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #1a3a52;
+        }
+        
+        .exam-score {
+            font-weight: bold;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        
+        .score-excellent { color: #28a745; }
+        .score-good { color: #17a2b8; }
+        .score-average { color: #ffc107; }
+        .score-poor { color: #dc3545; }
+        
+        .sermon-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .sermon-date {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar" style="background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">
+                    <img src="../images/church-logo.png" alt="شعار الكنيسة" class="logo-img">
+                    <span class="logo-text" style="color: #1a3a52;">مرحباً بعودتك</span>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#services" class="nav-link">خدماتي</a></li>
+                    <li><a href="#sermons" class="nav-link">وعظاتي</a></li>
+                    <li><a href="#results" class="nav-link">نتائجي</a></li>
+                    <li><button class="btn btn-danger" onclick="logout()" style="padding: 8px 20px;">تسجيل الخروج</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- لوحة التحكم -->
+    <main class="user-dashboard">
+        <div class="container">
+            <!-- رأس الصفحة -->
+            <div class="dashboard-header">
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">U</div>
+                    <div class="user-details">
+                        <h2 id="user-name">جاري التحميل...</h2>
+                        <p id="user-email">جاري التحميل...</p>
+                        <p>
+                            <span class="status-badge" id="user-status">قيد التحميل</span>
+                            <span id="user-service">جاري التحميل...</span>
+                        </p>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-primary" onclick="refreshDashboard()">
+                        🔄 تحديث البيانات
+                    </button>
+                </div>
+            </div>
+
+            <!-- الأقسام -->
+            <div class="dashboard-sections">
+                <!-- قسم الخدمات المتاحة -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>🏛️ الخدمات المتاحة لي</h3>
+                    </div>
+                    <div id="user-services-container" class="services-grid">
+                        <div class="loading">جاري تحميل الخدمات...</div>
+                    </div>
+                </div>
+
+                <!-- قسم آخر الوعظات -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>📖 آخر الوعظات</h3>
+                    </div>
+                    <div id="user-sermons-container">
+                        <div class="loading">جاري تحميل الوعظات...</div>
+                    </div>
+                </div>
+
+                <!-- قسم نتائج الامتحانات -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>📊 نتائج الامتحانات</h3>
+                    </div>
+                    <div id="user-results-container">
+                        <div class="loading">جاري تحميل النتائج...</div>
+                    </div>
+                </div>
+
+                <!-- قسم الشهادات -->
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>🏆 شهاداتي</h3>
+                    </div>
+                    <div id="user-certificates-container">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📜</div>
+                            <p>لا توجد شهادات حالياً</p>
+                            <p style="font-size: 14px; margin-top: 10px;">أكمل الامتحانات للحصول على شهادات</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- نافذة الخدمة -->
+    <div id="service-modal" class="modal" style="display: none;">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="modal-service-title">الخدمة</h3>
+                <button class="modal-close" onclick="closeServiceModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- سيتم تحميل محتوى الخدمة هنا -->
+            </div>
+        </div>
+    </div>
+
+    <!-- السكريبتات -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script>
+        // إضافة هذا في بداية سكريبت user-dashboard.html
+function checkUserAuth() {
+    const userStr = localStorage.getItem('user');
+    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    
+    if (!isLoggedIn || !userStr) {
+        window.location.href = 'login.html';
+        return false;
+    }
+    
+    const user = JSON.parse(userStr);
+    
+    // السماح للمستخدمين النشطين فقط (حتى لو لم يكونوا أبناء كنيسة)
+    if (user.status !== 'active' && user.status !== 'approved') {
+        alert('⚠️ حسابك قيد المراجعة أو غير نشط');
+        window.location.href = '../index.html';
+        return false;
+    }
+    
+    return true;
+}
+
+// تعديل بداية الـ DOMContentLoaded في user-dashboard.html
+document.addEventListener('DOMContentLoaded', async () => {
+    // التحقق من تسجيل الدخول أولاً
+    if (!checkUserAuth()) return;
+    
+    // باقي الكود...
+});
+
+        // متغيرات
+        let currentUser = null;
+        let userServices = [];
+
+        // عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('📄 لوحة تحكم المستخدم محملة');
+            
+            // التحقق من تسجيل الدخول
+            currentUser = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // تحديث معلومات المستخدم
+            updateUserInfo();
+            
+            // تحميل بيانات المستخدم
+            await loadUserData();
+        });
+
+        // تحديث معلومات المستخدم
+        function updateUserInfo() {
+            if (!currentUser) return;
+            
+            // الاسم والبريد
+            document.getElementById('user-name').textContent = currentUser.name || 'مستخدم';
+            document.getElementById('user-email').textContent = currentUser.email || 'لا يوجد بريد';
+            
+            // الصورة الرمزية
+            const firstChar = currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U';
+            document.getElementById('user-avatar').textContent = firstChar;
+            
+            // الحالة
+            const statusElement = document.getElementById('user-status');
+            if (currentUser.status === 'active') {
+                statusElement.textContent = 'نشط';
+                statusElement.className = 'status-badge status-active';
+            } else if (currentUser.status === 'pending') {
+                statusElement.textContent = 'قيد المراجعة';
+                statusElement.className = 'status-badge status-pending';
+            } else {
+                statusElement.textContent = currentUser.status || 'غير معروف';
+                statusElement.className = 'status-badge';
+            }
+            
+            // الخدمة (إذا كان من أبناء الكنيسة)
+            const serviceElement = document.getElementById('user-service');
+            if (currentUser.is_church_member) {
+                serviceElement.textContent = 'ابن الكنيسة';
+                serviceElement.style.color = '#1a3a52';
+                serviceElement.style.fontWeight = 'bold';
+            } else {
+                serviceElement.textContent = 'زائر';
+                serviceElement.style.color = '#666';
+            }
+        }
+
+        // تحميل بيانات المستخدم
+        async function loadUserData() {
+            try {
+                // جلب خدمات المستخدم
+                await loadUserServices();
+                
+                // جلب وعظات المستخدم
+                await loadUserSermons();
+                
+                // جلب نتائج المستخدم
+                await loadUserResults();
+                
+                // جلب شهادات المستخدم
+                await loadUserCertificates();
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل بيانات المستخدم:', error);
+                showMessage('حدث خطأ في تحميل البيانات', 'error');
+            }
+        }
+
+        // تحميل خدمات المستخدم
+        async function loadUserServices() {
+            try {
+                const container = document.getElementById('user-services-container');
+                
+                // إذا لم يكن من أبناء الكنيسة
+                if (!currentUser.is_church_member || currentUser.status !== 'active') {
+                    container.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <div class="empty-state-icon">🔒</div>
+                            <p>يجب أن تكون من أبناء الكنيسة لتصبح الخدمات متاحة</p>
+                            <p style="font-size: 14px; margin-top: 10px;">إذا كنت من أبناء الكنيسة، انتظر موافقة الأدمن</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // جلب الخدمات النشطة
+                const { data: services, error } = await supabase
+                    .from('services')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('order_index');
+                
+                if (error) throw error;
+                
+                userServices = services || [];
+                
+                if (userServices.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state" style="grid-column: 1 / -1;">
+                            <div class="empty-state-icon">🏛️</div>
+                            <p>لا توجد خدمات متاحة حالياً</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // عرض الخدمات
+                let html = '';
+                userServices.forEach(service => {
+                    html += `
+                        <div class="service-item" onclick="openService('${service.id}')">
+                            <h4>${service.name}</h4>
+                            <p>${service.description || 'خدمة روحية وتعليمية'}</p>
+                            <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 12px; color: #666;">انقر للدخول</span>
+                                <span style="font-size: 20px;">→</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الخدمات:', error);
+                document.getElementById('user-services-container').innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">⚠️</div>
+                        <p>حدث خطأ في تحميل الخدمات</p>
+                    </div>
+                `;
+            }
+        }
+
+        // فتح صفحة الخدمة
+        function openService(serviceId) {
+            // حفظ معرف الخدمة في localStorage للوصول إليها من صفحة service.html
+            localStorage.setItem('selectedService', serviceId);
+            
+            // الانتقال إلى صفحة الخدمة
+            window.location.href = `service.html?id=${serviceId}`;
+        }
+
+        // تحميل وعظات المستخدم
+        async function loadUserSermons() {
+            try {
+                const container = document.getElementById('user-sermons-container');
+                
+                // جلب آخر 5 وعظات
+                const { data: sermons, error } = await supabase
+                    .from('sermons')
+                    .select(`
+                        *,
+                        services!inner(name)
+                    `)
+                    .order('date', { ascending: false })
+                    .limit(5);
+                
+                if (error) throw error;
+                
+                if (!sermons || sermons.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📖</div>
+                            <p>لا توجد وعظات حالياً</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                sermons.forEach(sermon => {
+                    const date = new Date(sermon.date).toLocaleDateString('ar-EG');
+                    
+                    html += `
+                        <div class="sermon-item">
+                            <div class="sermon-date">📅 ${date} | ${sermon.services?.name || 'عام'}</div>
+                            <h4 style="margin: 10px 0; color: #1a3a52;">${sermon.title}</h4>
+                            <p style="color: #666; line-height: 1.6;">${sermon.content.substring(0, 100)}...</p>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الوعظات:', error);
+                document.getElementById('user-sermons-container').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <p>حدث خطأ في تحميل الوعظات</p>
+                    </div>
+                `;
+            }
+        }
+
+        // تحميل نتائج المستخدم
+        async function loadUserResults() {
+            try {
+                const container = document.getElementById('user-results-container');
+                
+                // جلب نتائج المستخدم
+                const { data: results, error } = await supabase
+                    .from('exam_answers')
+                    .select(`
+                        *,
+                        exams!inner(title)
+                    `)
+                    .eq('user_id', currentUser.id)
+                    .order('submitted_at', { ascending: false })
+                    .limit(10);
+                
+                if (error) throw error;
+                
+                if (!results || results.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📊</div>
+                            <p>لا توجد نتائج بعد</p>
+                            <p style="font-size: 14px; margin-top: 10px;">ابدأ بأول امتحان لترى نتائجك هنا</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                results.forEach(result => {
+                    const date = new Date(result.submitted_at).toLocaleDateString('ar-EG');
+                    const scoreClass = result.score >= 90 ? 'score-excellent' :
+                                     result.score >= 75 ? 'score-good' :
+                                     result.score >= 50 ? 'score-average' : 'score-poor';
+                    
+                    html += `
+                        <div class="exam-item">
+                            <h4 style="margin: 0 0 10px 0; color: #1a3a52;">${result.exams?.title || 'امتحان'}</h4>
+                            <div class="exam-score ${scoreClass}">${result.score}%</div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                                <span style="font-size: 14px; color: #666;">${date}</span>
+                                <span style="font-size: 12px; color: #666;">${result.score >= 60 ? '✅ ناجح' : '❌ راسب'}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل النتائج:', error);
+                document.getElementById('user-results-container').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <p>حدث خطأ في تحميل النتائج</p>
+                    </div>
+                `;
+            }
+        }
+
+        // تحميل شهادات المستخدم
+        async function loadUserCertificates() {
+            try {
+                // يمكنك إضافة منطق لتحميل الشهادات هنا
+                // هذا مجرد هيكل مبدئي
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الشهادات:', error);
+            }
+        }
+
+        // دوال مساعدة
+        function showMessage(message, type = 'info') {
+            // إنشاء عنصر الرسالة
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: bold;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                background: ${type === 'success' ? '#28a745' : '#dc3545'};
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            `;
+            messageDiv.textContent = message;
+            
+            // إضافة إلى الصفحة
+            document.body.appendChild(messageDiv);
+            
+            // إزالة بعد 3 ثواني
+            setTimeout(() => {
+                if (messageDiv.parentNode) {
+                    messageDiv.parentNode.removeChild(messageDiv);
+                }
+            }, 3000);
+        }
+
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('selectedService');
+                window.location.href = 'login.html';
+            }
+        }
+
+        function refreshDashboard() {
+            showMessage('جاري تحديث البيانات...', 'info');
+            setTimeout(() => {
+                loadUserData();
+                showMessage('تم تحديث البيانات بنجاح', 'success');
+            }, 1000);
+        }
+
+        function closeServiceModal() {
+            document.getElementById('service-modal').style.display = 'none';
+        }
+
+        // جعل الدوال متاحة عالمياً
+        window.openService = openService;
+        window.logout = logout;
+        window.refreshDashboard = refreshDashboard;
+        window.closeServiceModal = closeServiceModal;
+        // إضافة هذا السكريبت في كل الصفحات المحمية
+window.addEventListener('storage', (event) => {
+    if (event.key === 'user' && !event.newValue) {
+        // إذا تم حذف بيانات المستخدم من علامة تبويب أخرى
+        alert('تم تسجيل خروجك من جهاز آخر');
+        window.location.href = '../index.html';
+    }
+});
+
+// فحص صلاحية الجلسة كل دقيقة
+setInterval(async () => {
+    const authStatus = window.checkLoginStatus();
+    
+    if (authStatus.isLoggedIn && authStatus.user) {
+        try {
+            // التحقق من صلاحية المستخدم في قاعدة البيانات
+            const { data, error } = await supabase
+                .from('users')
+                .select('status')
+                .eq('id', authStatus.user.id)
+                .single();
+            
+            if (error || !data || (data.status !== 'active' && data.status !== 'approved')) {
+                // تسجيل خروج تلقائي إذا لم يعد المستخدم نشطاً
+                await window.safeLogout();
+                window.location.href = '../index.html';
+            }
+        } catch (error) {
+            console.error('❌ خطأ في فحص صلاحية الجلسة:', error);
+        }
+    }
+}, 60000); // كل دقيقة
+    </script>
+</body>
+</html>

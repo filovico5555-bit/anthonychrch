@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الخروج - كنيسة القديس أنطونيوس</title>
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .logout-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .logout-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: #1a3a52;
+        }
+        
+        h2 {
+            color: #1a3a52;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #1a3a52;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2d5a7b;
+        }
+        
+        .btn-secondary {
+            background: #d4af37;
+            color: #1a3a52;
+        }
+        
+        .btn-secondary:hover {
+            background: #e5c158;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+            border-top-color: #d4af37;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="logout-container">
+        <div class="logout-icon">👋</div>
+        <h2>تسجيل الخروج</h2>
+        <p id="message">جاري تسجيل خروجك من النظام...</p>
+        
+        <div class="buttons">
+            <button class="btn btn-primary" id="logout-btn">
+                تسجيل الخروج الآن
+            </button>
+            <button class="btn btn-secondary" onclick="window.location.href='../index.html'">
+                إلغاء والعودة
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const logoutBtn = document.getElementById('logout-btn');
+            const messageEl = document.getElementById('message');
+            
+            logoutBtn.addEventListener('click', () => {
+                // تعطيل الزر وإظهار مؤشر التحميل
+                logoutBtn.disabled = true;
+                logoutBtn.innerHTML = 'جاري تسجيل الخروج <span class="spinner"></span>';
+                
+                // مسح بيانات الجلسة
+                localStorage.removeItem('user');
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('selectedService');
+                
+                // رسالة نجاح
+                messageEl.textContent = '✅ تم تسجيل خروجك بنجاح';
+                messageEl.style.color = '#28a745';
+                
+                // إعادة التوجيه بعد ثانيتين
+                setTimeout(() => {
+                    window.location.href = '../index.html';
+                }, 2000);
+            });
+            
+            // تسجيل خروج تلقائي بعد 30 ثانية من عدم النشاط
+            setTimeout(() => {
+                messageEl.textContent = '⏰ سيتم تسجيل خروجك تلقائياً بسبب عدم النشاط';
+                messageEl.style.color = '#ffc107';
+            }, 30000);
+        });
+    </script>
+</body>
+</html>

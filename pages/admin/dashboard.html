@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;">
+    <title>لوحة التحكم - كنيسة القديس أنطونيوس</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #1a3a52;
+            color: white;
+            padding: 20px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-right: 250px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+        
+        .admin-table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        
+        .admin-table th {
+            background: #1a3a52;
+            color: white;
+            padding: 15px;
+            text-align: right;
+        }
+        
+        .admin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .admin-table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+            margin: 0 2px;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- الشريط الجانبي -->
+        <aside class="sidebar">
+            <div class="logo" style="margin-bottom: 30px;">
+                <span style="color: #d4af37; font-weight: bold; font-size: 18px;">📊 لوحة التحكم</span>
+            </div>
+            
+            <nav>
+                <ul style="list-style: none; padding: 0;">
+                    <li style="margin-bottom: 10px;">
+                        <a href="#" data-section="dashboard" style="color: white; text-decoration: none; padding: 10px; display: block; border-radius: 5px; background: rgba(212, 175, 55, 0.2);">
+                            📊 لوحة المتابعة
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a href="#" data-section="users" style="color: white; text-decoration: none; padding: 10px; display: block; border-radius: 5px;">
+                            👥 إدارة المستخدمين
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a href="#" data-section="services" style="color: white; text-decoration: none; padding: 10px; display: block; border-radius: 5px;">
+                            🏛️ إدارة الخدمات
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a href="#" data-section="sermons" style="color: white; text-decoration: none; padding: 10px; display: block; border-radius: 5px;">
+                            📖 إدارة الوعظات
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a href="#" data-section="exams" style="color: white; text-decoration: none; padding: 10px; display: block; border-radius: 5px;">
+                            📝 إدارة الامتحانات
+                        </a>
+                    </li>
+                    <li style="margin-bottom: 10px;">
+                        <a href="#" data-section="certificates" style="color: white; text-decoration: none; padding: 10px; display: block; border-radius: 5px;">
+                            🏆 إدارة الشهادات
+                        </a>
+                    </li>
+                    <li style="margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                        <a href="#" onclick="adminLogout()" style="color: #ff6b6b; text-decoration: none; padding: 10px; display: block; border-radius: 5px;">
+                            🚪 تسجيل الخروج
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        <!-- المحتوى الرئيسي -->
+        <main class="main-content">
+            <!-- رسائل التنبيه -->
+            <div id="admin-messages"></div>
+            
+            <!-- قسم لوحة المتابعة -->
+            <section id="dashboard-section" class="content-section active">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">📊 لوحة المتابعة</h2>
+                
+                <!-- الإحصائيات -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-users">0</div>
+                        <p>إجمالي المستخدمين</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="pending-users">0</div>
+                        <p>طلبات قيد المراجعة</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="active-services">0</div>
+                        <p>الخدمات النشطة</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-exams">0</div>
+                        <p>الامتحانات المنشأة</p>
+                    </div>
+                </div>
+                
+                <!-- قائمة المتفوقين -->
+                <div style="background: white; padding: 25px; border-radius: 10px; margin-top: 30px;">
+                    <h3 style="color: #1a3a52; margin-bottom: 20px;">🏆 أفضل 5 متفوقين</h3>
+                    <div id="top-performers">
+                        جاري التحميل...
+                    </div>
+                </div>
+                
+                <!-- طلبات الانتظار -->
+                <div style="background: white; padding: 25px; border-radius: 10px; margin-top: 30px;">
+                    <h3 style="color: #1a3a52; margin-bottom: 20px;">⏳ آخر طلبات التسجيل</h3>
+                    <div id="recent-registrations">
+                        جاري التحميل...
+                    </div>
+                </div>
+            </section>
+            
+            <!-- قسم إدارة المستخدمين -->
+            <section id="users-section" class="content-section" style="display: none;">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">👥 إدارة المستخدمين</h2>
+                
+                <!-- أزرار التحكم -->
+                <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="loadAllUsers()">
+                        🔄 تحديث القائمة
+                    </button>
+                </div>
+                
+                <!-- جدول المستخدمين -->
+                <div class="admin-table">
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الهاتف</th>
+                                <th>نوع العضوية</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 40px;">
+                                    جاري تحميل بيانات المستخدمين...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <!-- قسم إدارة الخدمات -->
+            <section id="services-section" class="content-section" style="display: none;">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">🏛️ إدارة الخدمات</h2>
+                
+                <!-- أزرار التحكم -->
+                <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="showAddServiceModal()">
+                        ＋ إضافة خدمة جديدة
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadServices()">
+                        🔄 تحديث القائمة
+                    </button>
+                </div>
+                
+                <!-- جدول الخدمات -->
+                <div id="services-table">
+                    جاري تحميل الخدمات...
+                </div>
+                
+                <!-- نموذج إضافة خدمة -->
+                <div id="addServiceModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+                    <div style="background: white; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%;">
+                        <h3 style="color: #1a3a52; margin-bottom: 20px;">➕ إضافة خدمة جديدة</h3>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">اسم الخدمة:</label>
+                            <input type="text" id="serviceName" placeholder="مثال: الفئة الابتدائية" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">الوصف:</label>
+                            <textarea id="serviceDescription" placeholder="وصف الخدمة" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; min-height: 100px;"></textarea>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 5px; font-weight: bold;">الترتيب:</label>
+                            <input type="number" id="serviceOrder" placeholder="0" min="0" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="saveService()" style="flex: 1;">✅ حفظ</button>
+                            <button class="btn btn-secondary" onclick="closeAddServiceModal()" style="flex: 1;">❌ إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- قسم إدارة الوعظات -->
+            <section id="sermons-section" class="content-section" style="display: none;">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">📖 إدارة الوعظات</h2>
+                
+                <!-- أزرار التحكم -->
+                <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="showAddSermonModal()">
+                        ＋ إضافة وعظة جديدة
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadSermons()">
+                        🔄 تحديث القائمة
+                    </button>
+                </div>
+                
+                <!-- جدول الوعظات -->
+                <div id="sermons-table" class="admin-table">
+                    جاري تحميل الوعظات...
+                </div>
+            </section>
+            
+            <!-- قسم إدارة الامتحانات -->
+            <section id="exams-section" class="content-section" style="display: none;">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">📝 إدارة الامتحانات</h2>
+                
+                <!-- أزرار التحكم -->
+                <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="showAddExamModal()">
+                        ＋ إضافة امتحان جديد
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadExams()">
+                        🔄 تحديث القائمة
+                    </button>
+                </div>
+                
+                <!-- جدول الامتحانات -->
+                <div id="exams-table" class="admin-table">
+                    جاري تحميل الامتحانات...
+                </div>
+            </section>
+            
+            <!-- قسم إدارة الشهادات -->
+            <section id="certificates-section" class="content-section" style="display: none;">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">🏆 إدارة الشهادات</h2>
+                
+                <!-- أزرار التحكم -->
+                <div style="margin-bottom: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-primary" onclick="showAddCertificateTemplateModal()">
+                        ＋ تحميل تصميم شهادة
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadCertificates()">
+                        🔄 تحديث القائمة
+                    </button>
+                </div>
+                
+                <!-- جدول الشهادات -->
+                <div id="certificates-table" class="admin-table">
+                    جاري تحميل الشهادات...
+                </div>
+                
+                <!-- نموذج تحميل تصميم الشهادة -->
+                <div id="addCertificateModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; overflow: auto;">
+                    <div style="background: white; padding: 30px; border-radius: 10px; max-width: 600px; width: 90%; margin: 20px auto;">
+                        <h3 style="color: #1a3a52; margin-bottom: 20px;">🖼️ تحميل تصميم الشهادة</h3>
+                        <p style="color: #666; margin-bottom: 15px;">الرجاء تحميل صورة الشهادة (بدون اسم صاحبها). سيقوم النظام بإضافة البيانات تلقائياً</p>
+                        <div style="margin-bottom: 15px; padding: 20px; border: 2px dashed #d4af37; border-radius: 8px; text-align: center;">
+                            <input type="file" id="certificateImage" accept="image/*" style="display: none;">
+                            <button class="btn btn-primary" onclick="document.getElementById('certificateImage').click()" style="width: 100%;">
+                                📁 اختر صورة الشهادة
+                            </button>
+                            <p id="fileName" style="color: #666; margin-top: 10px; font-size: 14px;">لم يتم اختيار ملف</p>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-primary" onclick="uploadCertificateTemplate()" style="flex: 1;">✅ حفظ</button>
+                            <button class="btn btn-secondary" onclick="closeAddCertificateModal()" style="flex: 1;">❌ إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+   <!-- السكريبتات -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../js/config.js"></script>
+<script>
+    // ========== إدارة الأقسام ==========
+    
+    // دالة عرض القسم
+    function showSection(sectionId) {
+        console.log('🔍 عرض القسم:', sectionId);
+        
+        // إخفاء جميع الأقسام
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.style.display = 'none';
+        });
+        
+        // إزالة التفعيل من جميع الروابط
+        document.querySelectorAll('.sidebar a[data-section]').forEach(link => {
+            link.style.background = '';
+        });
+        
+        // إظهار القسم المطلوب
+        const targetSection = document.getElementById(`${sectionId}-section`);
+        if (targetSection) {
+            targetSection.style.display = 'block';
+            
+            // تفعيل الرابط
+            const activeLink = document.querySelector(`[data-section="${sectionId}"]`);
+            if (activeLink) {
+                activeLink.style.background = 'rgba(212, 175, 55, 0.2)';
+            }
+            
+            // تحميل بيانات القسم إذا لزم الأمر
+            loadSectionData(sectionId);
+        } else {
+            console.error('❌ القسم غير موجود:', sectionId);
+        }
+    }
+    
+    // تحميل بيانات القسم
+    function loadSectionData(sectionId) {
+        console.log('📦 تحميل بيانات:', sectionId);
+        
+        switch(sectionId) {
+            case 'users':
+                if (typeof window.loadAllUsers === 'function') {
+                    window.loadAllUsers();
+                }
+                break;
+            case 'services':
+                if (typeof window.loadServices === 'function') {
+                    window.loadServices();
+                }
+                break;
+            case 'sermons':
+                if (typeof window.loadSermons === 'function') {
+                    window.loadSermons();
+                }
+                break;
+            case 'exams':
+                if (typeof window.loadExams === 'function') {
+                    window.loadExams();
+                }
+                break;
+            case 'certificates':
+                if (typeof window.loadCertificates === 'function') {
+                    window.loadCertificates();
+                }
+                break;
+        }
+    }
+    
+    // ========== إدارة التنقل ==========
+    
+    // ربط أحداث الروابط
+    document.addEventListener('DOMContentLoaded', () => {
+        // ربط أحداث النقر على روابط الشريط الجانبي
+        document.querySelectorAll('.sidebar a[data-section]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const sectionId = link.getAttribute('data-section');
+                showSection(sectionId);
+            });
+        });
+        
+        // إظهار لوحة المتابعة عند التحميل
+        setTimeout(() => {
+            showSection('dashboard');
+        }, 100);
+    });
+    
+    // ========== عند تحميل الصفحة ==========
+    document.addEventListener('DOMContentLoaded', async () => {
+        console.log('📄 لوحة التحكم محملة');
+        
+        // التحقق من صلاحيات الأدمن
+        const userStr = localStorage.getItem('user');
+        if (!userStr) {
+            window.location.href = '../login.html';
+            return;
+        }
+        
+        const user = JSON.parse(userStr);
+        if (user.role !== 'admin' && user.role !== 'super_admin') {
+            alert('ليس لديك صلاحية الوصول إلى لوحة التحكم');
+            window.location.href = '../index.html';
+            return;
+        }
+        
+        // تحميل البيانات الأولية
+        await loadDashboardStats();
+        await loadTopPerformers();
+        await loadRecentRegistrations();
+    });
+    
+    // تحميل إحصائيات لوحة التحكم
+    async function loadDashboardStats() {
+        try {
+            // إجمالي المستخدمين
+            const { count: totalUsers } = await window.supabase
+                .from('users')
+                .select('*', { count: 'exact', head: true });
+            
+            // المستخدمين قيد المراجعة
+            const { count: pendingUsers } = await window.supabase
+                .from('users')
+                .select('*', { count: 'exact', head: true })
+                .eq('status', 'pending');
+            
+            // الخدمات النشطة
+            const { count: activeServices } = await window.supabase
+                .from('services')
+                .select('*', { count: 'exact', head: true })
+                .eq('is_active', true);
+            
+            // الامتحانات المنشأة
+            const { count: totalExams } = await window.supabase
+                .from('exams')
+                .select('*', { count: 'exact', head: true });
+            
+            // تحديث الأرقام
+            document.getElementById('total-users').textContent = totalUsers || 0;
+            document.getElementById('pending-users').textContent = pendingUsers || 0;
+            document.getElementById('active-services').textContent = activeServices || 0;
+            document.getElementById('total-exams').textContent = totalExams || 0;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل الإحصائيات:', error);
+        }
+    }
+    
+    // تحميل أفضل المتفوقين
+    async function loadTopPerformers() {
+        try {
+            const { data: results, error } = await window.supabase
+                .from('exam_answers')
+                .select(`
+                    score,
+                    users!inner (name)
+                `)
+                .eq('completed', true)
+                .order('score', { ascending: false })
+                .limit(5);
+            
+            const container = document.getElementById('top-performers');
+            
+            if (error || !results || results.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center;">لا توجد نتائج حالياً</p>';
+                return;
+            }
+            
+            let html = '<table style="width: 100%;">';
+            results.forEach((result, index) => {
+                html += `
+                    <tr style="padding: 15px; border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px;">${index + 1}. ${result.users?.name || 'مستخدم'}</td>
+                        <td style="padding: 10px; text-align: left; font-weight: bold; color: #28a745;">
+                            ${result.score || 0}%
+                        </td>
+                    </tr>
+                `;
+            });
+            html += '</table>';
+            
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل المتفوقين:', error);
+        }
+    }
+    
+    // تحميل آخر طلبات التسجيل
+    async function loadRecentRegistrations() {
+        try {
+            const { data: users, error } = await window.supabase
+                .from('users')
+                .select('*')
+                .eq('status', 'pending')
+                .order('created_at', { ascending: false })
+                .limit(5);
+            
+            const container = document.getElementById('recent-registrations');
+            
+            if (error || !users || users.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center;">لا توجد طلبات جديدة</p>';
+                return;
+            }
+            
+            let html = '<table style="width: 100%;">';
+            users.forEach(user => {
+                html += `
+                    <tr style="padding: 15px; border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px;">${user.name}</td>
+                        <td style="padding: 10px; color: #666;">${user.email}</td>
+                        <td style="padding: 10px;">
+                            <span class="status-badge status-pending">قيد المراجعة</span>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += '</table>';
+            
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل طلبات التسجيل:', error);
+        }
+    }
+    
+    // تحميل جميع المستخدمين
+    async function loadAllUsers() {
+        try {
+            const { data: users, error } = await window.supabase
+                .from('users')
+                .select('*')
+                .order('created_at', { ascending: false });
+            
+            const tbody = document.getElementById('users-table-body');
+            
+            if (error) {
+                tbody.innerHTML = '<tr><td colspan="6" style="color: #dc3545; text-align: center; padding: 20px;">حدث خطأ في تحميل البيانات</td></tr>';
+                return;
+            }
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">لا توجد بيانات</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            users.forEach(user => {
+                const statusClass = (user.status === 'active' || user.status === 'approved') ? 'status-active' :
+                                  user.status === 'pending' ? 'status-pending' : 'status-rejected';
+                const statusText = (user.status === 'active' || user.status === 'approved') ? 'نشط' :
+                                 user.status === 'pending' ? 'قيد المراجعة' : 'مرفوض';
+                
+                const memberType = user.is_church_member ? 'ابن الكنيسة' : 'زائر';
+                
+                html += `
+                    <tr>
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                        <td>${user.phone || 'لا يوجد'}</td>
+                        <td>${memberType}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">
+                                ${statusText}
+                            </span>
+                        </td>
+                        <td>
+                            ${user.status === 'pending' ? `
+                                <button class="btn-small btn btn-success" onclick="approveUser('${user.id}')">
+                                    ✅ قبول
+                                </button>
+                                <button class="btn-small btn btn-danger" onclick="rejectUser('${user.id}')">
+                                    ❌ رفض
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل المستخدمين:', error);
+            showMessage('حدث خطأ في تحميل بيانات المستخدمين', 'error');
+        }
+    }
+    
+    // قبول مستخدم
+    async function approveUser(userId) {
+        if (!confirm('هل تريد قبول هذا المستخدم؟')) return;
+        
+        try {
+            const { error } = await window.supabase
+                .from('users')
+                .update({ status: 'active' })
+                .eq('id', userId);
+            
+            if (error) throw error;
+            
+            showMessage('✅ تم قبول المستخدم بنجاح', 'success');
+            loadAllUsers();
+            loadDashboardStats();
+            loadRecentRegistrations();
+            
+        } catch (error) {
+            console.error('❌ خطأ في قبول المستخدم:', error);
+            showMessage('حدث خطأ في قبول المستخدم', 'error');
+        }
+    }
+    
+    // رفض مستخدم
+    async function rejectUser(userId) {
+        if (!confirm('هل تريد رفض هذا المستخدم؟')) return;
+        
+        try {
+            const { error } = await window.supabase
+                .from('users')
+                .update({ status: 'rejected' })
+                .eq('id', userId);
+            
+            if (error) throw error;
+            
+            showMessage('✅ تم رفض المستخدم بنجاح', 'success');
+            loadAllUsers();
+            loadDashboardStats();
+            loadRecentRegistrations();
+            
+        } catch (error) {
+            console.error('❌ خطأ في رفض المستخدم:', error);
+            showMessage('حدث خطأ في رفض المستخدم', 'error');
+        }
+    }
+    
+    // تحميل الخدمات
+    async function loadServices() {
+        try {
+            const { data: services, error } = await window.supabase
+                .from('services')
+                .select('*')
+                .order('order_index');
+            
+            const container = document.getElementById('services-table');
+            
+            if (error) {
+                container.innerHTML = '<p style="color: #dc3545; text-align: center;">حدث خطأ في تحميل الخدمات</p>';
+                return;
+            }
+            
+            if (!services || services.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666; background: white; border-radius: 10px;">
+                        📭 لا توجد خدمات منشأة بعد
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="admin-table"><table style="width: 100%;"><thead><tr>';
+            html += '<th>اسم الخدمة</th><th>الوصف</th><th>الترتيب</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>';
+            
+            services.forEach(service => {
+                const isActive = service.is_active ? 'نشطة' : 'غير نشطة';
+                const statusColor = service.is_active ? '#28a745' : '#6c757d';
+                
+                html += `
+                    <tr>
+                        <td>${service.name}</td>
+                        <td>${service.description || 'لا يوجد وصف'}</td>
+                        <td>${service.order_index || '-'}</td>
+                        <td><span style="color: ${statusColor}; font-weight: bold;">${isActive}</span></td>
+                        <td>
+                            <button class="btn-small btn btn-warning" onclick="editService('${service.id}')">
+                                ✏️ تعديل
+                            </button>
+                            <button class="btn-small btn btn-danger" onclick="deleteService('${service.id}')">
+                                🗑️ حذف
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل الخدمات:', error);
+            showMessage('حدث خطأ في تحميل الخدمات', 'error');
+        }
+    }
+    
+    // تحميل الوعظات
+    async function loadSermons() {
+        try {
+            const { data: sermons, error } = await window.supabase
+                .from('sermons')
+                .select('*')
+                .order('date', { ascending: false });
+            
+            const container = document.getElementById('sermons-table');
+            
+            if (error) {
+                container.innerHTML = '<p style="color: #dc3545; text-align: center; padding: 20px;">حدث خطأ في تحميل الوعظات</p>';
+                return;
+            }
+            
+            if (!sermons || sermons.length === 0) {
+                container.innerHTML = '<table style="width: 100%;"><tr><td colspan="4" style="text-align: center; padding: 40px; color: #666;">📖 لا توجد وعظات منشأة بعد</td></tr></table>';
+                return;
+            }
+            
+            let html = '<table style="width: 100%;"><thead><tr>';
+            html += '<th>العنوان</th><th>التاريخ</th><th>المحتوى</th><th>الإجراءات</th></tr></thead><tbody>';
+            
+            sermons.forEach(sermon => {
+                const date = sermon.date ? new Date(sermon.date).toLocaleDateString('ar-EG') : 'غير محدد';
+                const content = sermon.content ? sermon.content.substring(0, 50) + '...' : 'لا يوجد محتوى';
+                
+                html += `
+                    <tr>
+                        <td>${sermon.title}</td>
+                        <td>${date}</td>
+                        <td>${content}</td>
+                        <td>
+                            <button class="btn-small btn btn-warning" onclick="editSermon('${sermon.id}')">
+                                ✏️ تعديل
+                            </button>
+                            <button class="btn-small btn btn-danger" onclick="deleteSermon('${sermon.id}')">
+                                🗑️ حذف
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل الوعظات:', error);
+            showMessage('حدث خطأ في تحميل الوعظات', 'error');
+        }
+    }
+    
+    // تحميل الامتحانات
+    async function loadExams() {
+        try {
+            const { data: exams, error } = await window.supabase
+                .from('exams')
+                .select('*')
+                .order('created_at', { ascending: false });
+            
+            const container = document.getElementById('exams-table');
+            
+            if (error) {
+                container.innerHTML = '<p style="color: #dc3545; text-align: center; padding: 20px;">حدث خطأ في تحميل الامتحانات</p>';
+                return;
+            }
+            
+            if (!exams || exams.length === 0) {
+                container.innerHTML = '<table style="width: 100%;"><tr><td colspan="5" style="text-align: center; padding: 40px; color: #666;">📝 لا توجد امتحانات منشأة بعد</td></tr></table>';
+                return;
+            }
+            
+            let html = '<table style="width: 100%;"><thead><tr>';
+            html += '<th>العنوان</th><th>الوصف</th><th>المدة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>';
+            
+            exams.forEach(exam => {
+                const status = exam.published ? '✅ منشور' : '📋 مسودة';
+                const statusColor = exam.published ? '#28a745' : '#ffc107';
+                
+                html += `
+                    <tr>
+                        <td>${exam.title}</td>
+                        <td>${exam.description ? exam.description.substring(0, 30) + '...' : 'لا يوجد'}</td>
+                        <td>${exam.duration_minutes || 0} د</td>
+                        <td><span style="color: ${statusColor}; font-weight: bold;">${status}</span></td>
+                        <td>
+                            <button class="btn-small btn btn-info" onclick="viewExamDetails('${exam.id}')">
+                                👁️ عرض
+                            </button>
+                            <button class="btn-small btn btn-warning" onclick="editExam('${exam.id}')">
+                                ✏️ تعديل
+                            </button>
+                            <button class="btn-small btn btn-danger" onclick="deleteExam('${exam.id}')">
+                                🗑️ حذف
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل الامتحانات:', error);
+            showMessage('حدث خطأ في تحميل الامتحانات', 'error');
+        }
+    }
+    
+    // تحميل الشهادات
+    async function loadCertificates() {
+        try {
+            const { data: certificates, error } = await window.supabase
+                .from('certificates')
+                .select(`
+                    *,
+                    users!inner(name),
+                    exams!inner(title)
+                `)
+                .order('issued_at', { ascending: false });
+            
+            const container = document.getElementById('certificates-table');
+            
+            if (error) {
+                container.innerHTML = '<p style="color: #dc3545; text-align: center; padding: 20px;">حدث خطأ في تحميل الشهادات</p>';
+                return;
+            }
+            
+            if (!certificates || certificates.length === 0) {
+                container.innerHTML = '<table style="width: 100%;"><tr><td colspan="4" style="text-align: center; padding: 40px; color: #666;">🏆 لا توجد شهادات صادرة بعد</td></tr></table>';
+                return;
+            }
+            
+            let html = '<table style="width: 100%;"><thead><tr>';
+            html += '<th>اسم المستخدم</th><th>الامتحان</th><th>تاريخ الإصدار</th><th>الإجراءات</th></tr></thead><tbody>';
+            
+            certificates.forEach(cert => {
+                const date = cert.issued_at ? new Date(cert.issued_at).toLocaleDateString('ar-EG') : 'غير محدد';
+                
+                html += `
+                    <tr>
+                        <td>${cert.users?.name || 'مستخدم'}</td>
+                        <td>${cert.exams?.title || 'امتحان'}</td>
+                        <td>${date}</td>
+                        <td>
+                            <button class="btn-small btn btn-primary" onclick="printCertificate('${cert.id}')">
+                                🖨️ طباعة
+                            </button>
+                            <button class="btn-small btn btn-danger" onclick="deleteCertificate('${cert.id}')">
+                                🗑️ حذف
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+            
+        } catch (error) {
+            console.error('❌ خطأ في تحميل الشهادات:', error);
+            showMessage('حدث خطأ في تحميل الشهادات', 'error');
+        }
+    }
+    
+    // دوال مساعدة - الخدمات
+    function showAddServiceModal() {
+        document.getElementById('addServiceModal').style.display = 'flex';
+        document.getElementById('serviceName').value = '';
+        document.getElementById('serviceDescription').value = '';
+        document.getElementById('serviceOrder').value = '0';
+    }
+    
+    function closeAddServiceModal() {
+        document.getElementById('addServiceModal').style.display = 'none';
+    }
+    
+    async function saveService() {
+        const name = document.getElementById('serviceName').value.trim();
+        const description = document.getElementById('serviceDescription').value.trim();
+        const order = parseInt(document.getElementById('serviceOrder').value) || 0;
+        
+        if (!name) {
+            showMessage('❌ الرجاء إدخال اسم الخدمة', 'error');
+            return;
+        }
+        
+        try {
+            const { error } = await window.supabase
+                .from('services')
+                .insert([{
+                    name: name,
+                    description: description,
+                    order_index: order,
+                    is_active: true
+                }]);
+            
+            if (error) throw error;
+            
+            showMessage('✅ تم إضافة الخدمة بنجاح', 'success');
+            closeAddServiceModal();
+            loadServices();
+        } catch (error) {
+            console.error('❌ خطأ في حفظ الخدمة:', error);
+            showMessage('حدث خطأ في حفظ الخدمة', 'error');
+        }
+    }
+    
+    function editService(serviceId) {
+        alert('✏️ تعديل الخدمة - قيد التطوير');
+    }
+    
+    async function deleteService(serviceId) {
+        if (!confirm('هل تريد حذف هذه الخدمة؟')) return;
+        
+        try {
+            const { error } = await window.supabase
+                .from('services')
+                .delete()
+                .eq('id', serviceId);
+            
+            if (error) throw error;
+            
+            showMessage('✅ تم حذف الخدمة بنجاح', 'success');
+            loadServices();
+        } catch (error) {
+            console.error('❌ خطأ في حذف الخدمة:', error);
+            showMessage('حدث خطأ في حذف الخدمة', 'error');
+        }
+    }
+    
+    // دوال مساعدة - الوعظات
+    function showAddSermonModal() {
+        alert('📖 إضافة وعظة جديدة - قيد التطوير');
+    }
+    
+    function editSermon(sermonId) {
+        alert('✏️ تعديل الوعظة - قيد التطوير');
+    }
+    
+    async function deleteSermon(sermonId) {
+        if (!confirm('هل تريد حذف هذه الوعظة؟')) return;
+        
+        try {
+            const { error } = await window.supabase
+                .from('sermons')
+                .delete()
+                .eq('id', sermonId);
+            
+            if (error) throw error;
+            
+            showMessage('✅ تم حذف الوعظة بنجاح', 'success');
+            loadSermons();
+        } catch (error) {
+            console.error('❌ خطأ في حذف الوعظة:', error);
+            showMessage('حدث خطأ في حذف الوعظة', 'error');
+        }
+    }
+    
+    // دوال مساعدة - الامتحانات
+    function showAddExamModal() {
+        alert('📝 إضافة امتحان جديد - قيد التطوير');
+    }
+    
+    function viewExamDetails(examId) {
+        alert('👁️ عرض تفاصيل الامتحان - قيد التطوير');
+    }
+    
+    function editExam(examId) {
+        alert('✏️ تعديل الامتحان - قيد التطوير');
+    }
+    
+    async function deleteExam(examId) {
+        if (!confirm('هل تريد حذف هذا الامتحان؟')) return;
+        
+        try {
+            const { error } = await window.supabase
+                .from('exams')
+                .delete()
+                .eq('id', examId);
+            
+            if (error) throw error;
+            
+            showMessage('✅ تم حذف الامتحان بنجاح', 'success');
+            loadExams();
+        } catch (error) {
+            console.error('❌ خطأ في حذف الامتحان:', error);
+            showMessage('حدث خطأ في حذف الامتحان', 'error');
+        }
+    }
+    
+    // دوال مساعدة - الشهادات
+    function showAddCertificateTemplateModal() {
+        document.getElementById('addCertificateModal').style.display = 'flex';
+    }
+    
+    function closeAddCertificateModal() {
+        document.getElementById('addCertificateModal').style.display = 'none';
+    }
+    
+    document.getElementById('certificateImage')?.addEventListener('change', function(e) {
+        const fileName = e.target.files[0]?.name || 'لم يتم اختيار ملف';
+        document.getElementById('fileName').textContent = '📄 ' + fileName;
+    });
+    
+    async function uploadCertificateTemplate() {
+        const fileInput = document.getElementById('certificateImage');
+        const file = fileInput.files[0];
+        
+        if (!file) {
+            showMessage('❌ الرجاء اختيار صورة', 'error');
+            return;
+        }
+        
+        try {
+            // رفع الصورة إلى Storage
+            const fileName = `certificate-template-${Date.now()}.${file.name.split('.').pop()}`;
+            const { data: uploadData, error: uploadError } = await window.supabase.storage
+                .from('certificates')
+                .upload(fileName, file);
+            
+            if (uploadError) throw uploadError;
+            
+            // الحصول على URL العام
+            const { data: { publicUrl } } = window.supabase.storage
+                .from('certificates')
+                .getPublicUrl(fileName);
+            
+            showMessage('✅ تم رفع تصميم الشهادة بنجاح', 'success');
+            closeAddCertificateModal();
+            
+        } catch (error) {
+            console.error('❌ خطأ في رفع الصورة:', error);
+            showMessage('حدث خطأ في رفع الصورة', 'error');
+        }
+    }
+    
+    async function deleteCertificate(certificateId) {
+        if (!confirm('هل تريد حذف هذه الشهادة؟')) return;
+        
+        try {
+            const { error } = await window.supabase
+                .from('certificates')
+                .delete()
+                .eq('id', certificateId);
+            
+            if (error) throw error;
+            
+            showMessage('✅ تم حذف الشهادة بنجاح', 'success');
+            loadCertificates();
+        } catch (error) {
+            console.error('❌ خطأ في حذف الشهادة:', error);
+            showMessage('حدث خطأ في حذف الشهادة', 'error');
+        }
+    }
+    
+    // دالة عرض الرسائل
+    function showMessage(message, type = 'info') {
+        const container = document.getElementById('admin-messages');
+        const div = document.createElement('div');
+        div.style.cssText = `
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: ${type === 'success' ? '#d4edda' : type === 'error' ? '#f8d7da' : '#d1ecf1'};
+            color: ${type === 'success' ? '#155724' : type === 'error' ? '#721c24' : '#0c5460'};
+            border: 1px solid ${type === 'success' ? '#c3e6cb' : type === 'error' ? '#f5c6cb' : '#bee5eb'};
+        `;
+        div.textContent = message;
+        container.appendChild(div);
+        
+        setTimeout(() => {
+            if (div.parentNode) {
+                div.parentNode.removeChild(div);
+            }
+        }, 5000);
+    }
+    
+    // تسجيل الخروج
+    function adminLogout() {
+        if (confirm('هل تريد تسجيل الخروج؟')) {
+            localStorage.removeItem('user');
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = '../login.html';
+        }
+    }
+    
+    // جعل الدوال متاحة عالمياً
+    window.showSection = showSection;
+    window.loadAllUsers = loadAllUsers;
+    window.approveUser = approveUser;
+    window.rejectUser = rejectUser;
+    window.loadServices = loadServices;
+    window.loadSermons = loadSermons;
+    window.loadExams = loadExams;
+    window.loadCertificates = loadCertificates;
+    window.adminLogout = adminLogout;
+    window.deleteService = deleteService;
+    window.deleteSermon = deleteSermon;
+    window.deleteExam = deleteExam;
+    window.deleteCertificate = deleteCertificate;
+    window.editService = editService;
+    window.editSermon = editSermon;
+    window.editExam = editExam;
+    window.viewExamDetails = viewExamDetails;
+    window.printCertificate = printCertificate;
+    window.showAddServiceModal = showAddServiceModal;
+    window.showAddSermonModal = showAddSermonModal;
+    window.showAddExamModal = showAddExamModal;
+</script>
+</body>
+</html>

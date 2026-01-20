@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;">
+    <title>تطبيق الامتحان - كنيسة القديس أنطونيوس</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .exam-header {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            color: white;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .exam-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .exam-timer {
+            font-size: 18px;
+            font-weight: bold;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+            min-width: 150px;
+            text-align: center;
+        }
+        
+        .exam-container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .question-number {
+            color: #d4af37;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            list-style: none;
+        }
+        
+        .option {
+            margin-bottom: 12px;
+        }
+        
+        .option input[type="radio"] {
+            display: none;
+        }
+        
+        .option label {
+            display: block;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+        
+        .option label:hover {
+            border-color: #d4af37;
+            background: #fffbf0;
+        }
+        
+        .option input[type="radio"]:checked + label {
+            border-color: #28a745;
+            background: #d4edda;
+            color: #155724;
+            font-weight: bold;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-prev {
+            background: #ddd;
+            color: #333;
+        }
+        
+        .btn-prev:hover {
+            background: #ccc;
+        }
+        
+        .btn-next {
+            background: #d4af37;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background: #c89f2c;
+        }
+        
+        .btn-submit {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            background: #20c997;
+        }
+        
+        .progress {
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37 0%, #c89f2c 100%);
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-content h2 {
+            color: #1a3a52;
+            margin-bottom: 20px;
+        }
+        
+        .modal-content p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- رأس الامتحان -->
+    <div class="exam-header">
+        <div class="exam-title" id="examTitle">جاري تحميل الامتحان...</div>
+        <div class="exam-timer" id="timer">⏱️ 00:00</div>
+    </div>
+    
+    <!-- محتوى الامتحان -->
+    <div class="exam-container">
+        <!-- شريط التقدم -->
+        <div class="progress">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">السؤال 1 من 0</div>
+        </div>
+        
+        <!-- بطاقة السؤال -->
+        <div class="question-card" id="questionCard">
+            <div class="question-number" id="questionNumber">السؤال 1</div>
+            <div class="question-text" id="questionText">جاري تحميل السؤال...</div>
+            <ul class="options" id="optionsList">
+                <li style="text-align: center; color: #999;">جاري تحميل الخيارات...</li>
+            </ul>
+        </div>
+        
+        <!-- أزرار التنقل -->
+        <div class="navigation">
+            <button class="btn btn-prev" id="prevBtn" onclick="previousQuestion()" style="display: none;">⬅️ السابق</button>
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()">التالي ➡️</button>
+            <button class="btn btn-submit" id="submitBtn" onclick="submitExam()" style="display: none;">✅ إنهاء الامتحان</button>
+        </div>
+    </div>
+    
+    <!-- نموذج التأكيد -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h2>⚠️ تأكيد الإنهاء</h2>
+            <p>هل أنت متأكد من رغبتك في إنهاء الامتحان؟</p>
+            <p style="color: #d4af37; font-weight: bold;">لن تتمكن من العودة بعد الإرسال</p>
+            <div class="modal-buttons">
+                <button class="btn btn-submit" onclick="confirmSubmit()">✅ نعم، أنهي الآن</button>
+                <button class="btn" style="background: #ddd;" onclick="closeConfirmModal()">❌ أستمر في الإجابة</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج النتيجة -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2>🎉 تم إرسال إجاباتك</h2>
+            <p>شكراً على إجابتك!</p>
+            <div style="font-size: 32px; color: #28a745; font-weight: bold; margin: 20px 0; display: none;" id="scoreResult">
+                <!-- سيتم ملؤها بالنتيجة -->
+            </div>
+            <p style="color: #666;">سيتم حساب درجتك قريباً. يمكنك العودة لرؤية النتيجة في صفحة الامتحانات</p>
+            <button class="btn btn-submit" onclick="backToExams()">📖 العودة للامتحانات</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script>
+        let currentUser = null;
+        let currentExam = null;
+        let questions = [];
+        let answers = {};
+        let currentQuestionIndex = 0;
+        let startTime = null;
+        let examAnswerId = null;
+        let timerInterval = null;
+        
+        // الحصول على معاملات URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const examId = urlParams.get('exam');
+        const examTitle = decodeURIComponent(urlParams.get('title') || 'امتحان');
+        
+        // التحقق من المستخدم
+        async function checkAuth() {
+            const userStr = localStorage.getItem('user');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = JSON.parse(userStr);
+            await loadExamAndQuestions();
+        }
+        
+        // تحميل الامتحان والأسئلة
+        async function loadExamAndQuestions() {
+            try {
+                // تحميل بيانات الامتحان
+                const { data: exam, error: examError } = await window.supabase
+                    .from('exams')
+                    .select('*')
+                    .eq('id', examId)
+                    .single();
+                
+                if (examError || !exam) {
+                    alert('❌ لم يتم العثور على الامتحان');
+                    window.location.href = 'exams.html';
+                    return;
+                }
+                
+                currentExam = exam;
+                document.getElementById('examTitle').textContent = exam.title;
+                
+                // تحميل الأسئلة
+                const { data: questionsData, error: questionsError } = await window.supabase
+                    .from('questions')
+                    .select('*')
+                    .eq('exam_id', examId)
+                    .order('created_at');
+                
+                if (questionsError) throw questionsError;
+                
+                questions = questionsData || [];
+                
+                if (questions.length === 0) {
+                    alert('❌ لا توجد أسئلة في هذا الامتحان');
+                    window.location.href = 'exams.html';
+                    return;
+                }
+                
+                // إنشاء سجل محاولة الامتحان
+                const { data: answerRecord, error: answerError } = await window.supabase
+                    .from('exam_answers')
+                    .insert([{
+                        user_id: currentUser.id,
+                        exam_id: examId,
+                        answers: {},
+                        started_at: new Date().toISOString(),
+                        completed: false
+                    }])
+                    .select();
+                
+                if (answerError) throw answerError;
+                
+                examAnswerId = answerRecord[0].id;
+                startTime = new Date();
+                
+                // بدء المؤقت
+                startTimer(exam.duration_minutes);
+                
+                // عرض السؤال الأول
+                displayQuestion();
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الامتحان:', error);
+                alert('حدث خطأ في تحميل الامتحان');
+                window.location.href = 'exams.html';
+            }
+        }
+        
+        // عرض السؤال
+        function displayQuestion() {
+            if (currentQuestionIndex < 0 || currentQuestionIndex >= questions.length) {
+                return;
+            }
+            
+            const question = questions[currentQuestionIndex];
+            
+            // تحديث رقم السؤال والنص
+            document.getElementById('questionNumber').textContent = `السؤال ${currentQuestionIndex + 1}`;
+            document.getElementById('questionText').textContent = question.question_text;
+            document.getElementById('progressText').textContent = `السؤال ${currentQuestionIndex + 1} من ${questions.length}`;
+            
+            // تحديث شريط التقدم
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // عرض الخيارات
+            let choices = [];
+            if (typeof question.choices === 'string') {
+                choices = JSON.parse(question.choices);
+            } else {
+                choices = question.choices;
+            }
+            
+            let optionsHtml = '';
+            choices.forEach((choice, index) => {
+                const isSelected = answers[question.id] === index;
+                optionsHtml += `
+                    <li class="option">
+                        <input type="radio" 
+                            id="option-${index}" 
+                            name="answer" 
+                            value="${index}"
+                            ${isSelected ? 'checked' : ''}
+                            onchange="selectAnswer('${question.id}', ${index})">
+                        <label for="option-${index}">${choice}</label>
+                    </li>
+                `;
+            });
+            
+            document.getElementById('optionsList').innerHTML = optionsHtml;
+            
+            // تحديث أزرار التنقل
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (currentQuestionIndex === 0) {
+                prevBtn.style.display = 'none';
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            } else if (currentQuestionIndex === questions.length - 1) {
+                prevBtn.style.display = 'block';
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                prevBtn.style.display = 'block';
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+        
+        // اختيار إجابة
+        function selectAnswer(questionId, optionIndex) {
+            answers[questionId] = optionIndex;
+        }
+        
+        // الانتقال للسؤال التالي
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+        }
+        
+        // الانتقال للسؤال السابق
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+            }
+        }
+        
+        // إرسال الامتحان
+        function submitExam() {
+            document.getElementById('confirmModal').classList.add('active');
+        }
+        
+        // تأكيد الإرسال
+        async function confirmSubmit() {
+            closeConfirmModal();
+            
+            try {
+                // حساب النتيجة
+                let correctAnswers = 0;
+                let totalPoints = 0;
+                
+                questions.forEach(question => {
+                    const userAnswer = answers[question.id];
+                    const correctIndex = question.correct_index;
+                    
+                    if (userAnswer === correctIndex) {
+                        correctAnswers += (question.points || 1);
+                    }
+                    
+                    totalPoints += (question.points || 1);
+                });
+                
+                const score = (correctAnswers / totalPoints) * 100;
+                
+                // حفظ الإجابات والنتيجة
+                const { error: updateError } = await window.supabase
+                    .from('exam_answers')
+                    .update({
+                        answers: answers,
+                        score: score,
+                        finished_at: new Date().toISOString(),
+                        completed: true
+                    })
+                    .eq('id', examAnswerId);
+                
+                if (updateError) throw updateError;
+                
+                // إنشاء شهادة
+                const { error: certError } = await window.supabase
+                    .from('certificates')
+                    .insert([{
+                        user_id: currentUser.id,
+                        exam_id: examId,
+                        exam_title: currentExam.title,
+                        score: Math.round(score),
+                        issued_at: new Date().toISOString()
+                    }]);
+                
+                if (certError) console.error('تحذير: خطأ في إنشاء الشهادة:', certError);
+                
+                // عرض النتيجة
+                const resultDiv = document.getElementById('scoreResult');
+                resultDiv.textContent = `${Math.round(score)}%`;
+                resultDiv.style.display = 'block';
+                
+                document.getElementById('resultModal').classList.add('active');
+                
+                // إيقاف المؤقت
+                clearInterval(timerInterval);
+                
+            } catch (error) {
+                console.error('❌ خطأ في إرسال الامتحان:', error);
+                alert('حدث خطأ في إرسال الامتحان');
+            }
+        }
+        
+        // إغلاق نموذج التأكيد
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+        
+        // العودة للامتحانات
+        function backToExams() {
+            window.location.href = 'exams.html';
+        }
+        
+        // المؤقت
+        function startTimer(minutes) {
+            let remainingSeconds = minutes * 60;
+            
+            timerInterval = setInterval(() => {
+                remainingSeconds--;
+                
+                const mins = Math.floor(remainingSeconds / 60);
+                const secs = remainingSeconds % 60;
+                
+                document.getElementById('timer').textContent = 
+                    `⏱️ ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+                
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert('⏰ انتهى وقت الامتحان!');
+                    confirmSubmit();
+                }
+            }, 1000);
+        }
+        
+        // عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', checkAuth);
+    </script>
+</body>
+</html>

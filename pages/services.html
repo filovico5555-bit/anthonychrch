@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;">
+    <title>الخدمات - كنيسة القديس أنطونيوس بالمنيا</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .services-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .services-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .services-header h1 {
+            color: #1a3a52;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .services-header p {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .service-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: #d4af37;
+        }
+        
+        .service-card-header {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .service-card-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .service-card-content {
+            padding: 20px;
+        }
+        
+        .service-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .service-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #d4af37 0%, #c89f2c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .service-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+        
+        .password-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .password-modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-content h2 {
+            color: #1a3a52;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .modal-content p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: #fff9f0;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-confirm, .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-confirm {
+            background: linear-gradient(135deg, #d4af37 0%, #c89f2c 100%);
+            color: white;
+        }
+        
+        .btn-cancel {
+            background: #ddd;
+            color: #333;
+        }
+        
+        .access-granted {
+            background: #d4edda !important;
+            border-color: #28a745 !important;
+        }
+        
+        .access-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.active {
+            display: block;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav style="background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%); color: white; padding: 15px 0; position: sticky; top: 0; z-index: 100;">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0; color: #d4af37;">⛪ كنيسة القديس أنطونيوس</h2>
+            <div style="display: flex; gap: 20px;">
+                <a href="index.html" style="color: white; text-decoration: none;">الرئيسية</a>
+                <a href="user-dashboard.html" style="color: white; text-decoration: none;">الحساب</a>
+                <a href="#" onclick="logout()" style="color: white; text-decoration: none;">خروج</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="services-container">
+        <div class="message" id="message"></div>
+        
+        <div class="services-header">
+            <h1>🏛️ خدمات الكنيسة</h1>
+            <p>اختر الخدمة الكنسية الخاصة بك للوصول إلى المحتوى والامتحانات</p>
+        </div>
+        
+        <div class="services-grid" id="servicesGrid">
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px;">
+                <p style="color: #999;">جاري تحميل الخدمات...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نموذج إدخال كلمة السر -->
+    <div class="password-modal" id="passwordModal">
+        <div class="modal-content">
+            <h2>🔐 كلمة سر الخدمة</h2>
+            <p>الرجاء إدخال كلمة السر للوصول إلى هذه الخدمة</p>
+            
+            <div class="form-group">
+                <label for="servicePassword">كلمة السر:</label>
+                <input type="password" id="servicePassword" placeholder="أدخل كلمة السر">
+            </div>
+            
+            <div class="modal-buttons">
+                <button class="btn-confirm" onclick="verifyServicePassword()">✅ تحقق</button>
+                <button class="btn-cancel" onclick="closePasswordModal()">❌ إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script>
+        let currentUser = null;
+        let selectedService = null;
+        
+        // التحقق من تسجيل الدخول
+        async function checkAuth() {
+            const userStr = localStorage.getItem('user');
+            if (!userStr) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            currentUser = JSON.parse(userStr);
+            
+            // التحقق من أن المستخدم من أبناء الكنيسة
+            if (!currentUser.is_church_member) {
+                showMessage('❌ هذه الصفحة متاحة فقط لأبناء الكنيسة', 'error');
+                setTimeout(() => {
+                    window.location.href = 'user-dashboard.html';
+                }, 2000);
+                return;
+            }
+            
+            loadServices();
+        }
+        
+        // تحميل الخدمات
+        async function loadServices() {
+            try {
+                const { data: services, error } = await window.supabase
+                    .from('services')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('order_index');
+                
+                const grid = document.getElementById('servicesGrid');
+                
+                if (error || !services || services.length === 0) {
+                    grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px;"><p style="color: #999;">لا توجد خدمات متاحة</p></div>';
+                    return;
+                }
+                
+                // التحقق من الوصول لكل خدمة
+                const accessData = await checkUserServiceAccess();
+                
+                let html = '';
+                services.forEach(service => {
+                    const hasAccess = accessData.some(a => a.service_id === service.id && a.is_verified);
+                    const accessClass = hasAccess ? 'access-granted' : '';
+                    const accessBadge = hasAccess ? '<span class="access-badge">✅ لديك وصول</span>' : '';
+                    
+                    html += `
+                        <div class="service-card ${accessClass}">
+                            <div class="service-card-header">
+                                <div class="service-card-title">${service.name}</div>
+                            </div>
+                            <div class="service-card-content">
+                                <p class="service-description">${service.description || 'خدمة كنسية متميزة'}</p>
+                                ${accessBadge}
+                                <button class="service-btn" onclick="selectService('${service.id}', '${service.name}')">
+                                    ${hasAccess ? '📖 الوصول' : '🔓 فتح الخدمة'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                grid.innerHTML = html;
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الخدمات:', error);
+                showMessage('حدث خطأ في تحميل الخدمات', 'error');
+            }
+        }
+        
+        // التحقق من وصول المستخدم للخدمات
+        async function checkUserServiceAccess() {
+            try {
+                const { data, error } = await window.supabase
+                    .from('service_access')
+                    .select('*')
+                    .eq('user_id', currentUser.id);
+                
+                return error ? [] : (data || []);
+            } catch (error) {
+                console.error('❌ خطأ في التحقق من الوصول:', error);
+                return [];
+            }
+        }
+        
+        // اختيار الخدمة
+        async function selectService(serviceId, serviceName) {
+            selectedService = { id: serviceId, name: serviceName };
+            
+            // التحقق من وجود وصول محفوظ
+            const { data: access } = await window.supabase
+                .from('service_access')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .eq('service_id', serviceId);
+            
+            if (access && access.length > 0 && access[0].is_verified) {
+                // لديه وصول بالفعل
+                window.location.href = `service.html?service=${serviceId}`;
+            } else {
+                // يحتاج إلى إدخال كلمة السر
+                document.getElementById('passwordModal').classList.add('active');
+                document.getElementById('servicePassword').value = '';
+                document.getElementById('servicePassword').focus();
+            }
+        }
+        
+        // التحقق من كلمة السر
+        async function verifyServicePassword() {
+            const password = document.getElementById('servicePassword').value.trim();
+            
+            if (!password) {
+                showMessage('❌ الرجاء إدخال كلمة السر', 'error');
+                return;
+            }
+            
+            try {
+                // محاولة التحقق من كلمة السر
+                const { data: serviceAccess, error } = await window.supabase
+                    .from('service_access')
+                    .select('*')
+                    .eq('user_id', currentUser.id)
+                    .eq('service_id', selectedService.id)
+                    .eq('service_password', password);
+                
+                if (error) throw error;
+                
+                if (!serviceAccess || serviceAccess.length === 0) {
+                    showMessage('❌ كلمة السر غير صحيحة', 'error');
+                    return;
+                }
+                
+                // تحديث الوصول كمتحقق منه
+                const { error: updateError } = await window.supabase
+                    .from('service_access')
+                    .update({ is_verified: true })
+                    .eq('user_id', currentUser.id)
+                    .eq('service_id', selectedService.id);
+                
+                if (updateError) throw updateError;
+                
+                showMessage(`✅ مرحباً يا ${currentUser.name}! تم التحقق من كلمة السر`, 'success');
+                closePasswordModal();
+                loadServices();
+                
+                // إعادة التوجيه بعد قليل
+                setTimeout(() => {
+                    window.location.href = `service.html?service=${selectedService.id}`;
+                }, 1500);
+                
+            } catch (error) {
+                console.error('❌ خطأ في التحقق:', error);
+                showMessage('حدث خطأ في التحقق من كلمة السر', 'error');
+            }
+        }
+        
+        // إغلاق النموذج
+        function closePasswordModal() {
+            document.getElementById('passwordModal').classList.remove('active');
+            selectedService = null;
+        }
+        
+        // عرض الرسائل
+        function showMessage(message, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.textContent = message;
+            msgDiv.className = `message active ${type}`;
+            
+            setTimeout(() => {
+                msgDiv.classList.remove('active');
+            }, 4000);
+        }
+        
+        // تسجيل الخروج
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('isLoggedIn');
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', checkAuth);
+    </script>
+</body>
+</html>

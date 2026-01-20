@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;">
+    <title>إنشاء حساب - كنيسة القديس أنطونيوس بالمنيا</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .register-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .register-header {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        .register-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .register-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .register-content {
+            padding: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d4af37;
+            background: #fff9f0;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            border: 2px solid #e0eef5;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 14px;
+            color: #1a3a52;
+            font-weight: 500;
+        }
+        
+        .hidden-fields {
+            max-height: 500px;
+            overflow: hidden;
+            transition: max-height 0.3s, opacity 0.3s;
+            opacity: 1;
+        }
+        
+        .hidden-fields.collapsed {
+            max-height: 0;
+            opacity: 0;
+        }
+        
+        .services-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .service-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .service-item:hover {
+            border-color: #d4af37;
+            background: #fffbf0;
+        }
+        
+        .service-item input[type="radio"] {
+            cursor: pointer;
+        }
+        
+        .service-item label {
+            margin: 0;
+            cursor: pointer;
+            flex: 1;
+            font-size: 13px;
+        }
+        
+        .service-password-group {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff3e0;
+            border-radius: 8px;
+            border: 2px solid #ffe0b2;
+            display: none;
+        }
+        
+        .service-password-group.active {
+            display: block;
+        }
+        
+        .btn-register {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #d4af37 0%, #c89f2c 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+        }
+        
+        .btn-register:active {
+            transform: translateY(0);
+        }
+        
+        .register-footer {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            text-align: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .register-footer p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .register-footer a {
+            color: #d4af37;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        
+        .register-footer a:hover {
+            color: #1a3a52;
+        }
+        
+        .messages {
+            margin-bottom: 20px;
+        }
+        
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #d4af37;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h1>⛪ إنشاء حساب جديد</h1>
+            <p>كنيسة القديس أنطونيوس بالمنيا</p>
+        </div>
+        
+        <div class="register-content">
+            <div class="messages" id="messages"></div>
+            
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <!-- البيانات الأساسية -->
+                <div class="form-group">
+                    <label for="name">👤 الاسم الكامل *</label>
+                    <input type="text" id="name" name="name" required placeholder="أدخل اسمك الكامل">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">📧 البريد الإلكتروني *</label>
+                    <input type="email" id="email" name="email" required placeholder="البريد الإلكتروني">
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">📱 رقم الموبايل *</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="01234567890">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">🔐 كلمة المرور *</label>
+                    <input type="password" id="password" name="password" required placeholder="كلمة مرور قوية">
+                </div>
+                
+                <!-- اختيار أبناء الكنيسة -->
+                <div class="checkbox-group">
+                    <input type="checkbox" id="isChurchMember" name="isChurchMember" onchange="toggleChurchMember()">
+                    <label for="isChurchMember">🙏 أنا من أبناء كنيسة القديس أنطونيوس</label>
+                </div>
+                
+                <!-- الخدمات (تظهر فقط لأبناء الكنيسة) -->
+                <div class="hidden-fields collapsed" id="churchFields">
+                    <div class="form-group">
+                        <label>📚 اختر خدمتك الكنسية:</label>
+                        <div class="services-list" id="servicesList">
+                            <p style="color: #999; font-size: 13px;">جاري تحميل الخدمات...</p>
+                        </div>
+                    </div>
+                    
+                    <div class="service-password-group" id="passwordGroup">
+                        <label for="servicePassword">🔑 كلمة سر الخدمة:</label>
+                        <input type="password" id="servicePassword" name="servicePassword" placeholder="أدخل كلمة سر الخدمة">
+                        <p style="font-size: 12px; color: #666; margin-top: 8px;">هذه كلمة سر خاصة لدخول الخدمة المختارة</p>
+                    </div>
+                </div>
+                
+                <!-- الزر والتحميل -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="color: #1a3a52; margin-top: 10px;">جاري إنشاء الحساب...</p>
+                </div>
+                
+                <button type="submit" class="btn-register" id="submitBtn">✅ إنشاء الحساب</button>
+            </form>
+        </div>
+        
+        <div class="register-footer">
+            <p>لديك حساب بالفعل؟ <a href="login.html">تسجيل الدخول</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script>
+        let selectedServiceId = null;
+        
+        // تحميل الخدمات
+        async function loadServices() {
+            try {
+                const { data: services, error } = await window.supabase
+                    .from('services')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('order_index');
+                
+                const servicesList = document.getElementById('servicesList');
+                
+                if (error || !services || services.length === 0) {
+                    servicesList.innerHTML = '<p style="color: #999;">لا توجد خدمات متاحة حالياً</p>';
+                    return;
+                }
+                
+                let html = '';
+                services.forEach(service => {
+                    html += `
+                        <div class="service-item" onclick="selectService('${service.id}', '${service.name}')">
+                            <input type="radio" name="serviceRadio" value="${service.id}" id="service-${service.id}">
+                            <label for="service-${service.id}">${service.name}</label>
+                        </div>
+                    `;
+                });
+                
+                servicesList.innerHTML = html;
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الخدمات:', error);
+                document.getElementById('servicesList').innerHTML = '<p style="color: #dc3545;">حدث خطأ في تحميل الخدمات</p>';
+            }
+        }
+        
+        // اختيار الخدمة
+        function selectService(serviceId, serviceName) {
+            selectedServiceId = serviceId;
+            document.getElementById(`service-${serviceId}`).checked = true;
+            document.getElementById('passwordGroup').classList.add('active');
+            showMessage(`✅ تم اختيار الخدمة: ${serviceName}`, 'success');
+        }
+        
+        // إظهار/إخفاء حقول أبناء الكنيسة
+        function toggleChurchMember() {
+            const isChecked = document.getElementById('isChurchMember').checked;
+            const churchFields = document.getElementById('churchFields');
+            const passwordGroup = document.getElementById('passwordGroup');
+            
+            if (isChecked) {
+                churchFields.classList.remove('collapsed');
+                loadServices();
+            } else {
+                churchFields.classList.add('collapsed');
+                passwordGroup.classList.remove('active');
+                selectedServiceId = null;
+                document.getElementById('servicePassword').value = '';
+            }
+        }
+        
+        // معالجة التسجيل
+        async function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const isChurchMember = document.getElementById('isChurchMember').checked;
+            const servicePassword = document.getElementById('servicePassword').value.trim();
+            
+            // التحقق من البيانات
+            if (!name || !email || !phone || !password) {
+                showMessage('❌ الرجاء ملء جميع الحقول المطلوبة', 'error');
+                return;
+            }
+            
+            if (isChurchMember && !selectedServiceId) {
+                showMessage('❌ الرجاء اختيار خدمة كنسية', 'error');
+                return;
+            }
+            
+            if (isChurchMember && !servicePassword) {
+                showMessage('❌ الرجاء إدخال كلمة سر الخدمة', 'error');
+                return;
+            }
+            
+            // عرض التحميل
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('submitBtn').disabled = true;
+            
+            try {
+                // إنشاء المستخدم في Supabase Auth
+                const { data: authData, error: authError } = await window.supabase.auth.signUp({
+                    email: email,
+                    password: password
+                });
+                
+                if (authError) throw authError;
+                
+                const userId = authData.user.id;
+                
+                // حفظ بيانات المستخدم في جدول users
+                const { error: userError } = await window.supabase
+                    .from('users')
+                    .insert([{
+                        id: userId,
+                        email: email,
+                        name: name,
+                        phone: phone,
+                        is_church_member: isChurchMember,
+                        status: 'pending',
+                        role: 'user'
+                    }]);
+                
+                if (userError) throw userError;
+                
+                // إذا كان من أبناء الكنيسة، أضفه لجدول service_access
+                if (isChurchMember && selectedServiceId) {
+                    const { error: accessError } = await window.supabase
+                        .from('service_access')
+                        .insert([{
+                            user_id: userId,
+                            service_id: selectedServiceId,
+                            service_password: servicePassword,
+                            is_verified: false
+                        }]);
+                    
+                    if (accessError) throw accessError;
+                }
+                
+                // إظهار رسالة النجاح
+                document.getElementById('registerForm').reset();
+                document.getElementById('churchFields').classList.add('collapsed');
+                showMessage('✅ تم إنشاء الحساب بنجاح! سيتم تفعيله بعد موافقة الإدارة.', 'success');
+                
+                // إعادة التوجيه
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+                
+            } catch (error) {
+                console.error('❌ خطأ في التسجيل:', error);
+                const errorMsg = error.message || 'حدث خطأ أثناء إنشاء الحساب';
+                showMessage(`❌ ${errorMsg}`, 'error');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('submitBtn').disabled = false;
+            }
+        }
+        
+        // عرض الرسائل
+        function showMessage(message, type) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            messagesDiv.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 5000);
+        }
+        
+        // تحميل الخدمات عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            // إذا كان المستخدم مسجل دخول بالفعل، أعد التوجيه
+            const userStr = localStorage.getItem('user');
+            if (userStr) {
+                window.location.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>

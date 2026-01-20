@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;">
+    <title>تسجيل الدخول - كنيسة القديس أنطونيوس</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            min-height: 600px;
+        }
+        
+        .auth-side {
+            flex: 1;
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .auth-main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .logo img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #d4af37;
+        }
+        
+        .logo-text {
+            font-size: 18px;
+            font-weight: bold;
+            color: #d4af37;
+        }
+        
+        .auth-side h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            line-height: 1.3;
+            color: white;
+        }
+        
+        .auth-side p {
+            font-size: 16px;
+            line-height: 1.8;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        
+        .features {
+            list-style: none;
+            margin-top: 30px;
+        }
+        
+        .features li {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .features li:before {
+            content: "✓";
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #999;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-tab.active {
+            color: #1a3a52;
+        }
+        
+        .auth-tab.active:after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            right: 0;
+            width: 100%;
+            height: 3px;
+            background: #d4af37;
+        }
+        
+        .auth-form {
+            display: none;
+        }
+        
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1a3a52;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #d4af37;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: normal;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: #d4af37;
+            color: #1a3a52;
+        }
+        
+        .btn-primary:hover {
+            background: #e5c158;
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert.show {
+            display: block;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #f0f0f0;
+            color: #666;
+        }
+        
+        .form-footer a {
+            color: #d4af37;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+                min-height: auto;
+            }
+            
+            .auth-side {
+                padding: 30px;
+            }
+            
+            .auth-main {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- الجانب الأيسر: معلومات الكنيسة -->
+        <div class="auth-side">
+            <div class="logo">
+                <img src="../images/church-logo.png" alt="شعار الكنيسة">
+                <div class="logo-text">كنيسة القديس أنطونيوس<br><small style="font-size: 12px; color: #fff;">المنيا - مصر</small></div>
+            </div>
+            
+            <h1>نهضة روحية شاملة<br>لأبناء الكنيسة</h1>
+            <p>منصة متكاملة للتنمية الروحية والتعليم الكنسي، تقدم وعظات يومية، امتحانات تقويمية، وخدمات متخصصة لكل مرحلة عمرية.</p>
+            
+            <ul class="features">
+                <li>وعظات يومية من آباء الكنيسة</li>
+                <li>امتحانات تقويمية مع نتائج فورية</li>
+                <li>شهادات تقدير للمتفوقين</li>
+                <li>خدمات متخصصة لكل مرحلة عمرية</li>
+                <li>متابعة شخصية من قادة الخدمة</li>
+            </ul>
+            
+            <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                <p style="font-size: 14px; opacity: 0.8;">
+                    "لتكن كلمتكم كل حين بنعمة، مصلحة بملح، لتعلموا كيف يجب أن تجاوبوا كل أحد"
+                    <br>
+                    <span style="color: #d4af37;">كولوسي 4:6</span>
+                </p>
+            </div>
+        </div>
+        
+        <!-- الجانب الأيمن: نموذج التسجيل/الدخول -->
+        <div class="auth-main">
+            <!-- التبويبات -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="login-tab">تسجيل الدخول</button>
+                <button class="auth-tab" id="register-tab">إنشاء حساب</button>
+            </div>
+            
+            <!-- رسائل التنبيه -->
+            <div id="alert" class="alert"></div>
+            
+            <!-- نموذج تسجيل الدخول -->
+            <div id="login-form" class="auth-form active">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">مرحباً بعودتك</h2>
+                <p style="color: #666; margin-bottom: 30px;">سجل دخولك لمتابعة رحلتك الروحية</p>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="login-email">البريد الإلكتروني</label>
+                        <input type="email" id="login-email" placeholder="أدخل بريدك الإلكتروني" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">كلمة المرور</label>
+                        <input type="password" id="login-password" placeholder="أدخل كلمة المرور" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="login-btn">
+                        تسجيل الدخول
+                    </button>
+                </form>
+                
+                <div class="form-footer">
+                    <p>ليس لديك حساب؟ <a href="#" id="switch-to-register">سجل الآن</a></p>
+                </div>
+            </div>
+            
+            <!-- نموذج إنشاء حساب -->
+            <div id="register-form" class="auth-form">
+                <h2 style="color: #1a3a52; margin-bottom: 20px;">انضم لعائلتنا الروحية</h2>
+                <p style="color: #666; margin-bottom: 30px;">أنشئ حسابك الآن وابدأ رحلتك معنا</p>
+                
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="register-name">الاسم الكامل</label>
+                        <input type="text" id="register-name" placeholder="أدخل اسمك الكامل" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-email">البريد الإلكتروني</label>
+                        <input type="email" id="register-email" placeholder="أدخل بريدك الإلكتروني" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-phone">رقم الموبايل </label>
+                        <input type="tel" id="register-phone" placeholder="أدخل رقم موبايلك">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="register-password">كلمة المرور</label>
+                        <input type="password" id="register-password" placeholder="أنشئ كلمة مرور قوية (6 أحرف على الأقل)" required minlength="6">
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="is-church-member">
+                        <label for="is-church-member">أنا من أبناء كنيسة القديس أنطونيوس بالمنيا</label>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; border-right: 3px solid #d4af37;">
+                        <p style="margin: 0; font-size: 14px; color: #666;">
+                            <strong>ملاحظة:</strong> إذا كنت من أبناء الكنيسة، ستحصل على صلاحية الوصول للخدمات المتخصصة بعد موافقة الأدمن.
+                        </p>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" id="register-btn">
+                        إنشاء الحساب
+                    </button>
+                </form>
+                
+                <div class="form-footer">
+                    <p>لديك حساب بالفعل؟ <a href="#" id="switch-to-login">سجل دخول</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مكتبة Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7"></script>
+    
+    <!-- ملف التهيئة -->
+    <script src="../js/config.js"></script>
+    
+    <!-- سكريبت الصفحة -->
+    <script>
+        // حالة النظام
+        let isProcessing = false;
+        
+        // ========== إدارة التبويبات ==========
+        document.getElementById('switch-to-register').addEventListener('click', (e) => {
+            e.preventDefault();
+            switchToTab('register');
+        });
+        
+        document.getElementById('switch-to-login').addEventListener('click', (e) => {
+            e.preventDefault();
+            switchToTab('login');
+        });
+        
+        document.getElementById('login-tab').addEventListener('click', () => switchToTab('login'));
+        document.getElementById('register-tab').addEventListener('click', () => switchToTab('register'));
+        
+        function switchToTab(tab) {
+            // تحديث التبويبات
+            document.getElementById('login-tab').classList.toggle('active', tab === 'login');
+            document.getElementById('register-tab').classList.toggle('active', tab === 'register');
+            
+            // تحديث النماذج
+            document.getElementById('login-form').classList.toggle('active', tab === 'login');
+            document.getElementById('register-form').classList.toggle('active', tab === 'register');
+            
+            // إخفاء التنبيهات
+            hideAlert();
+        }
+        
+        // ========== إدارة التنبيهات ==========
+        function showAlert(message, type = 'error') {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type} show`;
+            
+            // إخفاء تلقائي بعد 5 ثواني للنجاح
+            if (type === 'success') {
+                setTimeout(() => {
+                    alertDiv.classList.remove('show');
+                }, 5000);
+            }
+        }
+        
+        function hideAlert() {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.classList.remove('show');
+        }
+        
+        // ========== تسجيل الدخول ==========
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isProcessing) return;
+            
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            
+            if (!email || !password) {
+                showAlert('يرجى ملء جميع الحقول');
+                return;
+            }
+            
+            // تعطيل النموذج
+            isProcessing = true;
+            const btn = document.getElementById('login-btn');
+            const originalText = btn.textContent;
+            btn.textContent = 'جاري تسجيل الدخول...';
+            btn.disabled = true;
+            
+            try {
+                hideAlert();
+                
+                // التحقق من وجود الدالة
+                if (typeof window.loginUser !== 'function') {
+                    throw new Error('دالة تسجيل الدخول غير متاحة');
+                }
+                
+                const result = await window.loginUser(email, password);
+                
+               // في دالة تسجيل الدخول، بعد تسجيل الدخول الناجح
+            if (result.success) {
+              showAlert(result.message, 'success');
+    
+    // حفظ بيانات المستخدم
+                  localStorage.setItem('user', JSON.stringify(result.user));
+                   localStorage.setItem('isLoggedIn', 'true');
+    
+    // إعادة التوجيه بناءً على الدور
+              setTimeout(() => {
+                    if (result.user.role === 'admin') {
+            window.location.href = 'admin/dashboard.html';
+        } else {
+            // التوجيه إلى لوحة تحكم المستخدم العادي
+            window.location.href = 'user-dashboard.html';
+        }
+    }, 2000);
+                } else {
+                    showAlert(result.message);
+                }
+            } catch (error) {
+                console.error('❌ خطأ في تسجيل الدخول:', error);
+                showAlert('حدث خطأ غير متوقع: ' + error.message);
+            } finally {
+                // تمكين النموذج
+                isProcessing = false;
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        });
+        
+        // ========== إنشاء حساب ==========
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isProcessing) return;
+            
+            const name = document.getElementById('register-name').value.trim();
+            const email = document.getElementById('register-email').value.trim();
+            const phone = document.getElementById('register-phone').value.trim();
+            const password = document.getElementById('register-password').value;
+            const isChurchMember = document.getElementById('is-church-member').checked;
+            
+            if (!name || !email || !password) {
+                showAlert('يرجى ملء الحقول المطلوبة (الاسم، البريد الإلكتروني، كلمة المرور)');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+                return;
+            }
+            
+            // تعطيل النموذج
+            isProcessing = true;
+            const btn = document.getElementById('register-btn');
+            const originalText = btn.textContent;
+            btn.textContent = 'جاري إنشاء الحساب...';
+            btn.disabled = true;
+            
+            try {
+                hideAlert();
+                
+                // التحقق من وجود الدالة
+                if (typeof window.registerUser !== 'function') {
+                    throw new Error('دالة إنشاء الحساب غير متاحة');
+                }
+                
+                const result = await window.registerUser({
+                    name,
+                    email,
+                    phone: phone || null,
+                    password,
+                    is_church_member: isChurchMember
+                });
+                
+                if (result.success) {
+                    showAlert(result.message, 'success');
+                    
+                    // إعادة تعيين النموذج بعد 3 ثواني
+                    setTimeout(() => {
+                        document.getElementById('registerForm').reset();
+                        switchToTab('login');
+                    }, 3000);
+                } else {
+                    showAlert(result.message);
+                }
+            } catch (error) {
+                console.error('❌ خطأ في إنشاء الحساب:', error);
+                showAlert('حدث خطأ غير متوقع: ' + error.message);
+            } finally {
+                // تمكين النموذج
+                isProcessing = false;
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        });
+        
+        // ========== عند تحميل الصفحة ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📄 صفحة تسجيل الدخول محملة');
+            
+            // التحقق من تسجيل الدخول السابق
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            // اختبار اتصال Supabase
+            setTimeout(async () => {
+                if (typeof window.testSupabase === 'function') {
+                    const test = await window.testSupabase();
+                    console.log('🔍 اختبار الاتصال:', test);
+                    
+                    if (!test.success && test.code === '42501') {
+                        showAlert('⚠️ هناك مشكلة في صلاحيات قاعدة البيانات. قد تحتاج إلى تعطيل RLS في Supabase.', 'error');
+                    }
+                }
+            }, 1000);
+        });
+        
+        // ========== اختبار سريع من Console ==========
+        window.testConnection = async () => {
+            if (typeof window.testSupabase === 'function') {
+                const result = await window.testSupabase();
+                alert(JSON.stringify(result, null, 2));
+                return result;
+            }
+            return { success: false, message: 'الدالة غير متاحة' };
+        };
+        // إضافة هذا السكريبت في كل الصفحات المحمية
+window.addEventListener('storage', (event) => {
+    if (event.key === 'user' && !event.newValue) {
+        // إذا تم حذف بيانات المستخدم من علامة تبويب أخرى
+        alert('تم تسجيل خروجك من جهاز آخر');
+        window.location.href = '../index.html';
+    }
+});
+
+// فحص صلاحية الجلسة كل دقيقة
+setInterval(async () => {
+    const authStatus = window.checkLoginStatus();
+    
+    if (authStatus.isLoggedIn && authStatus.user) {
+        try {
+            // التحقق من صلاحية المستخدم في قاعدة البيانات
+            const { data, error } = await supabase
+                .from('users')
+                .select('status')
+                .eq('id', authStatus.user.id)
+                .single();
+            
+            if (error || !data || (data.status !== 'active' && data.status !== 'approved')) {
+                // تسجيل خروج تلقائي إذا لم يعد المستخدم نشطاً
+                await window.safeLogout();
+                window.location.href = '../index.html';
+            }
+        } catch (error) {
+            console.error('❌ خطأ في فحص صلاحية الجلسة:', error);
+        }
+    }
+}, 60000); // كل دقيقة
+        
+    </script>
+</body>
+</html>

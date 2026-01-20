@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; connect-src 'self' https://*.supabase.co https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:;">
+    <title>الرئيسية - كنيسة القديس أنطونيوس بالمنيا</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* الشريط العلوي */
+        header {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            color: white;
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+        .logo-icon {
+            font-size: 32px;
+        }
+        
+        .logo-text {
+            color: #d4af37;
+        }
+        
+        nav {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+            font-weight: 600;
+        }
+        
+        nav a:hover {
+            color: #d4af37;
+        }
+        
+        .user-section {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .welcome-text {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 16px;
+            border: 2px solid white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-logout:hover {
+            background: white;
+            color: #1a3a52;
+        }
+        
+        /* البطل الرئيسي */
+        .hero {
+            background: linear-gradient(135deg, #1a3a52 0%, #2d5a7b 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        
+        .hero-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+            opacity: 0.95;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #d4af37 0%, #c89f2c 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #1a3a52;
+            border: 2px solid white;
+        }
+        
+        .btn-secondary:hover {
+            background: transparent;
+            color: white;
+        }
+        
+        /* المحتوى الرئيسي */
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        
+        .section {
+            margin-bottom: 80px;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 32px;
+            color: #1a3a52;
+            margin-bottom: 40px;
+            position: relative;
+            padding-bottom: 20px;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 4px;
+            background: #d4af37;
+            border-radius: 2px;
+        }
+        
+        /* الإحصائيات */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-top: 4px solid #d4af37;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .stat-number {
+            font-size: 42px;
+            font-weight: bold;
+            color: #d4af37;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        /* الأسباب */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+            border-top: 4px solid #d4af37;
+        }
+        
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .feature-title {
+            font-size: 20px;
+            color: #1a3a52;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .feature-description {
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        /* الخدمات */
+        .services-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        
+        .service-item {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-left: 5px solid #d4af37;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .service-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .service-icon {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        
+        .service-name {
+            font-size: 18px;
+            color: #1a3a52;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .service-description {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* التذييل */
+        footer {
+            background: #1a3a52;
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-logo {
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .footer-links a {
+            color: #d4af37;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 20px;
+            color: #999;
+            margin-top: 20px;
+        }
+        
+        /* الرسائل */
+        .message {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.active {
+            display: block;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        /* استجابة */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            nav {
+                gap: 15px;
+                font-size: 14px;
+            }
+            
+            .hero h1 {
+                font-size: 32px;
+            }
+            
+            .section-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الشريط العلوي -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <span class="logo-icon">⛪</span>
+                <span class="logo-text">كنيسة أنطونيوس</span>
+            </div>
+            
+            <nav>
+                <a href="#services">الخدمات</a>
+                <a href="#about">عن الموقع</a>
+                <a href="pages/exams.html">الامتحانات</a>
+                <div class="user-section" id="userSection">
+                    <a href="pages/login.html" class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">دخول</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+    
+    <!-- البطل الرئيسي -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>🙏 أهلاً وسهلاً في كنيسة القديس أنطونيوس</h1>
+            <p>موقع حديث يجمع الأنشطة الكنسية والتعليم الديني في مكان واحد</p>
+            <div id="welcomeMessage"></div>
+            <div class="hero-buttons">
+                <a href="pages/exams.html" class="btn btn-primary">📝 ابدأ الامتحان</a>
+                <a href="pages/services.html" class="btn btn-primary" style="display: none;" id="servicesBtn">🏛️ الخدمات</a>
+                <a href="pages/user-dashboard.html" class="btn btn-secondary" style="display: none;" id="dashboardBtn">👤 حسابي</a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <!-- الإحصائيات -->
+        <section class="section">
+            <h2 class="section-title">📊 إحصائيات الموقع</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="stat-label">مستخدم نشط</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalExams">0</div>
+                    <div class="stat-label">امتحان متاح</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalSermons">0</div>
+                    <div class="stat-label">وعظة</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalServices">0</div>
+                    <div class="stat-label">خدمة كنسية</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- مميزات الموقع -->
+        <section class="section" id="about">
+            <h2 class="section-title">✨ مميزات الموقع</h2>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">👥</div>
+                    <div class="feature-title">نظام مستخدمين متقدم</div>
+                    <div class="feature-description">إدارة حسابات آمنة مع تقسيم الأدوار والصلاحيات</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📖</div>
+                    <div class="feature-title">وعظات يومية</div>
+                    <div class="feature-description">محتوى روحي متجدد يومياً لتعزيز الحياة الروحية</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📝</div>
+                    <div class="feature-title">امتحانات تفاعلية</div>
+                    <div class="feature-description">اختبر معلوماتك وحصل على شهادات رسمية</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <div class="feature-title">نظام تصنيف</div>
+                    <div class="feature-description">ترى أفضل المتفوقين وتتنافس بشكل صحي</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🏛️</div>
+                    <div class="feature-title">خدمات كنسية</div>
+                    <div class="feature-description">وصول سهل للخدمات المختلفة حسب الفئة العمرية</div>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <div class="feature-title">تصميم حديث</div>
+                    <div class="feature-description">واجهة سهلة الاستخدام على جميع الأجهزة</div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- الخدمات -->
+        <section class="section" id="services">
+            <h2 class="section-title">🏛️ خدماتنا الكنسية</h2>
+            <div class="services-preview" id="servicesPreview">
+                <div style="text-align: center; grid-column: 1/-1; color: #999;">
+                    جاري تحميل الخدمات...
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- التذييل -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">⛪ كنيسة القديس أنطونيوس بالمنيا</div>
+            <div class="footer-links">
+                <a href="pages/login.html">تسجيل الدخول</a>
+                <a href="pages/register.html">إنشاء حساب</a>
+                <a href="pages/exams.html">الامتحانات</a>
+                <a href="#">تواصل معنا</a>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 جميع الحقوق محفوظة | تطويرنا لخدمة ديننا</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script>
+        let currentUser = null;
+        
+        // التحقق من المستخدم
+        async function checkAuth() {
+            const userStr = localStorage.getItem('user');
+            
+            if (userStr) {
+                currentUser = JSON.parse(userStr);
+                const userSection = document.getElementById('userSection');
+                userSection.innerHTML = `
+                    <div class="welcome-text">مرحباً 👋 ${currentUser.name}</div>
+                    <button class="btn-logout" onclick="logout()">تسجيل الخروج</button>
+                `;
+                
+                // إظهار الأزرار المتعلقة بالدخول
+                if (currentUser.is_church_member) {
+                    document.getElementById('servicesBtn').style.display = 'inline-block';
+                }
+                document.getElementById('dashboardBtn').style.display = 'inline-block';
+                
+                // عرض رسالة ترحيب
+                showWelcomeMessage();
+            }
+            
+            // تحميل الإحصائيات
+            await loadStats();
+            await loadServices();
+        }
+        
+        // عرض رسالة الترحيب
+        function showWelcomeMessage() {
+            const welcomeDiv = document.getElementById('welcomeMessage');
+            if (currentUser) {
+                welcomeDiv.innerHTML = `
+                    <div class="message info active" style="margin-top: 20px;">
+                        👋 أهلاً وسهلاً يا <strong>${currentUser.name}</strong>! 
+                        نتمنى لك وقتاً رائعاً على الموقع
+                    </div>
+                `;
+            }
+        }
+        
+        // تحميل الإحصائيات
+        async function loadStats() {
+            try {
+                // إجمالي المستخدمين
+                const { count: usersCount } = await window.supabase
+                    .from('users')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('status', 'active');
+                
+                // الامتحانات
+                const { count: examsCount } = await window.supabase
+                    .from('exams')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('published', true);
+                
+                // الوعظات
+                const { count: sermonsCount } = await window.supabase
+                    .from('sermons')
+                    .select('*', { count: 'exact', head: true });
+                
+                // الخدمات
+                const { count: servicesCount } = await window.supabase
+                    .from('services')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('is_active', true);
+                
+                document.getElementById('totalUsers').textContent = usersCount || 0;
+                document.getElementById('totalExams').textContent = examsCount || 0;
+                document.getElementById('totalSermons').textContent = sermonsCount || 0;
+                document.getElementById('totalServices').textContent = servicesCount || 0;
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الإحصائيات:', error);
+            }
+        }
+        
+        // تحميل الخدمات
+        async function loadServices() {
+            try {
+                const { data: services } = await window.supabase
+                    .from('services')
+                    .select('*')
+                    .eq('is_active', true)
+                    .order('order_index')
+                    .limit(6);
+                
+                const preview = document.getElementById('servicesPreview');
+                
+                if (!services || services.length === 0) {
+                    preview.innerHTML = '<div style="text-align: center; grid-column: 1/-1; color: #999;">لا توجد خدمات متاحة</div>';
+                    return;
+                }
+                
+                const icons = ['⛪', '👶', '🧒', '👦', '👨', '🎓'];
+                let html = '';
+                
+                services.forEach((service, index) => {
+                    html += `
+                        <div class="service-item" onclick="goToService()">
+                            <div class="service-icon">${icons[index] || '📚'}</div>
+                            <div class="service-name">${service.name}</div>
+                            <div class="service-description">${service.description || ''}</div>
+                        </div>
+                    `;
+                });
+                
+                preview.innerHTML = html;
+                
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الخدمات:', error);
+            }
+        }
+        
+        // الانتقال للخدمات
+        function goToService() {
+            if (currentUser && currentUser.is_church_member) {
+                window.location.href = 'pages/services.html';
+            } else {
+                alert('❌ هذه الخدمة متاحة فقط لأبناء الكنيسة');
+                window.location.href = 'pages/register.html';
+            }
+        }
+        
+        // تسجيل الخروج
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('isLoggedIn');
+                window.location.href = 'index.html';
+            }
+        }
+        
+        // التحميل الأولي
+        document.addEventListener('DOMContentLoaded', checkAuth);
+    </script>
+</body>
+</html>
